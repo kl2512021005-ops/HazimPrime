@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PasarLokal AI - Platform Usahawan Mikro & Pasaran Digital</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        aim: {
+                            50: '#f0f9ff',
+                            500: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & CSS utilities */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid font-bold text-xl fa-store"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-brand-700 via-teal-700 to-slate-800 bg-clip-text text-transparent">
+                            PasarLokal<span class="text-brand-600 font-extrabold ml-0.5">AI</span>
+                        </span>
+                        <span class="block text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Usahawan Komuniti</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Tabs -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                    <button onclick="switchTab('home')" id="nav-home" class="px-3 py-2 rounded-lg transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Laman Utama</span>
+                    </button>
+                    <button onclick="switchTab('marketplace')" id="nav-marketplace" class="px-3 py-2 rounded-lg transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span>Pasaran</span>
+                    </button>
+                    <button onclick="switchTab('register')" id="nav-register" class="px-3 py-2 rounded-lg transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Daftar Penjual</span>
+                    </button>
+                    <button onclick="switchTab('seller-dashboard')" id="nav-seller-dashboard" class="px-3 py-2 rounded-lg transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-100 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Pengurusan Produk</span>
+                    </button>
+                    <button onclick="switchTab('ai-assistant')" id="nav-ai-assistant" class="px-3 py-2 rounded-lg transition-all bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border border-emerald-200 hover:shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i>
+                        <span class="font-semibold">Pembantu AI</span>
+                    </button>
+                </nav>
+
+                <!-- Actions: Cart & Orders -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="switchTab('orders')" id="nav-orders" title="Pesanan Saya" class="p-2.5 rounded-lg text-slate-600 hover:bg-slate-100 relative transition-all">
+                        <i class="fa-solid fa-receipt text-lg"></i>
+                        <span id="order-count-badge" class="hidden absolute -top-1 -right-1 bg-teal-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="toggleCartModal(true)" class="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white flex items-center space-x-2 shadow-sm transition-all">
+                        <i class="fa-solid fa-cart-shopping text-sm"></i>
+                        <span class="text-xs font-semibold hidden sm:inline">Troli</span>
+                        <span id="cart-badge" class="bg-brand-500 text-slate-950 font-bold text-xs px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+            <button onclick="switchTab('home')" class="w-full text-left px-3 py-2 rounded-md text-slate-700 hover:bg-slate-100 font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-house w-5"></i><span>Laman Utama</span>
+            </button>
+            <button onclick="switchTab('marketplace')" class="w-full text-left px-3 py-2 rounded-md text-slate-700 hover:bg-slate-100 font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-bag-shopping w-5"></i><span>Pasaran</span>
+            </button>
+            <button onclick="switchTab('register')" class="w-full text-left px-3 py-2 rounded-md text-slate-700 hover:bg-slate-100 font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-user-plus w-5"></i><span>Daftar Penjual</span>
+            </button>
+            <button onclick="switchTab('seller-dashboard')" class="w-full text-left px-3 py-2 rounded-md text-slate-700 hover:bg-slate-100 font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-boxes-stacked w-5"></i><span>Pengurusan Produk</span>
+            </button>
+            <button onclick="switchTab('ai-assistant')" class="w-full text-left px-3 py-2 rounded-md bg-emerald-50 text-emerald-800 font-semibold flex items-center space-x-2">
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-emerald-600"></i><span>Pembantu AI Bisnes</span>
+            </button>
+            <button onclick="switchTab('orders')" class="w-full text-left px-3 py-2 rounded-md text-slate-700 hover:bg-slate-100 font-medium flex items-center space-x-2">
+                <i class="fa-solid fa-receipt w-5"></i><span>Sejarah Pesanan</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: LAMAN UTAMA (HOME) -->
+        <section id="tab-home" class="tab-content space-y-10 animate-fade-in">
+            
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-900 text-white p-6 sm:p-12 shadow-xl border border-slate-800">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(34,197,94,0.15),transparent_50%)]"></div>
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="inline-flex items-center space-x-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+                        <i class="fa-solid fa-award"></i>
+                        <span>Menyokong Usahawan BAKAT, AIM & Peniaga Kecil</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Produk Asli Tempatan, <br/>
+                        <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 bg-clip-text text-transparent">Dikuasakan oleh AI</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Terokai kepelbagaian makanan, kraf tangan, dan keluaran asli daripada usahawan tempatan seluruh Malaysia. Jana jualan dengan pantas menggunakan bantuan pembantu perniagaan kecerdasan buatan.
+                    </p>
+                    
+                    <!-- Search Bar in Hero -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="hero-search-input" placeholder="Cari kerepek, songket, sos, kraftangan..." 
+                                   class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md text-white placeholder-slate-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                        </div>
+                        <button onclick="handleHeroSearch()" class="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 font-bold text-slate-950 transition-all shadow-lg shadow-brand-500/30 text-sm whitespace-nowrap">
+                            Cari Produk <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick stats -->
+                    <div class="pt-4 grid grid-cols-3 gap-4 border-t border-white/10 text-center sm:text-left">
+                        <div>
+                            <p class="text-2xl font-bold text-emerald-400">500+</p>
+                            <p class="text-xs text-slate-400">Usahawan Terdaftar</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-teal-300">1,200+</p>
+                            <p class="text-xs text-slate-400">Produk Tempatan</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-cyan-300">100%</p>
+                            <p class="text-xs text-slate-400">Buatan Malaysia</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Categories -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Kategori Produk</h2>
+                        <p class="text-xs text-slate-500">Pilih kategori untuk meneroka tawaran komuniti</p>
+                    </div>
+                    <button onclick="filterCategoryAndSwitch('All')" class="text-sm text-brand-600 font-semibold hover:underline">Lihat Semua</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="home-categories-grid">
+                    <!-- Dynamic categories injected here -->
+                </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Pilihan Utama</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Produk Pilihan (Featured)</h2>
+                    </div>
+                    <button onclick="switchTab('marketplace')" class="text-sm text-brand-600 font-semibold hover:underline">
+                        Ke Pasaran <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dynamic featured products -->
+                </div>
+            </div>
+
+            <!-- Latest Products -->
+            <div class="space-y-4 pt-4 border-t border-slate-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Terkini Di Pasaran</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Produk Terbaharu</h2>
+                    </div>
+                    <button onclick="switchTab('marketplace')" class="text-sm text-brand-600 font-semibold hover:underline">
+                        Lihat Semua Produk <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <div id="latest-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Dynamic latest products -->
+                </div>
+            </div>
+
+            <!-- AI Banner Callout -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+                <div class="space-y-2 text-center md:text-left">
+                    <span class="bg-white/20 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wide">Ciri Istimewa Usahawan</span>
+                    <h3 class="text-2xl font-bold">Susah Buat Ayat Jualan & Tajuk Produk?</h3>
+                    <p class="text-emerald-100 text-sm max-w-xl">Gunakan Pembantu Bisnes AI kami! Masukkan nama produk, dan AI akan jana Tajuk SEO, Penerangan Menarik, Harga Cadangan, Kapsyen Social Media & Hashtag secara automatik.</p>
+                </div>
+                <button onclick="switchTab('ai-assistant')" class="px-6 py-3 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-sm shadow-md transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 mr-2"></i> Cuba AI Sekarang
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: PASARAN (MARKETPLACE) -->
+        <section id="tab-marketplace" class="tab-content hidden space-y-6 animate-fade-in">
+            <!-- Header & Filter Bar -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900">Pasaran Produk Tempatan</h1>
+                        <p class="text-xs text-slate-500">Semak dan beli terus daripada peniaga komuniti Malaysia</p>
+                    </div>
+
+                    <!-- Search bar -->
+                    <div class="relative flex-grow max-w-md">
+                        <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="marketplace-search-input" oninput="applyMarketplaceFilters()" placeholder="Cari nama produk, peniaga, atau penerangan..." 
+                               class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Category Filters & Seller Type Filters -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+                    
+                    <!-- Category Badges -->
+                    <div class="flex flex-wrap items-center gap-1.5" id="marketplace-category-filters">
+                        <!-- Dynamic filter buttons -->
+                    </div>
+
+                    <!-- Seller Type Filter dropdown -->
+                    <div class="flex items-center space-x-2">
+                        <label for="seller-type-filter" class="font-semibold text-slate-600">Jenis Penjual:</label>
+                        <select id="seller-type-filter" onchange="applyMarketplaceFilters()" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="All">Semua Jenis</option>
+                            <option value="BAKAT">BAKAT</option>
+                            <option value="Usahawan AIM">Usahawan AIM</option>
+                            <option value="Peniaga Kecil">Peniaga Kecil-Kecilan</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="marketplace-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Products injected dynamically -->
+            </div>
+
+            <!-- Empty state -->
+            <div id="marketplace-empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
+                <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
+                <h3 class="text-base font-bold text-slate-700">Tiada produk ditemui</h3>
+                <p class="text-xs text-slate-500 mt-1">Cuba tukar kata kunci carian atau tetapan tapisan anda.</p>
+            </div>
+        </section>
+
+        <!-- TAB 3: PENDAFTARAN PENJUAL (SELLER REGISTRATION) -->
+        <section id="tab-register" class="tab-content hidden max-w-3xl mx-auto animate-fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Sertai Komuniti Kami</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pendaftaran Penjual Baharu</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Daftarkan perniagaan anda untuk mula menjual produk dalam platform PasarLokal AI.</p>
+                </div>
+
+                <form id="register-seller-form" onsubmit="handleSellerRegistration(event)" class="space-y-5">
+                    
+                    <!-- Seller Type Selection -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Jenis Penjual <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="seller-type-option cursor-pointer p-4 rounded-xl border-2 border-slate-200 hover:border-brand-500 transition-all flex flex-col items-center text-center space-y-2">
+                                <input type="radio" name="sellerType" value="BAKAT" class="hidden" checked onchange="updateTypeSelectionStyle()">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">BAKAT</p>
+                                    <p class="text-[11px] text-slate-500">Program Pembangunan Bakat & Kemahiran</p>
+                                </div>
+                            </label>
+
+                            <label class="seller-type-option cursor-pointer p-4 rounded-xl border-2 border-slate-200 hover:border-brand-500 transition-all flex flex-col items-center text-center space-y-2">
+                                <input type="radio" name="sellerType" value="Usahawan AIM" class="hidden" onchange="updateTypeSelectionStyle()">
+                                <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-handshake-angle"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">Usahawan AIM</p>
+                                    <p class="text-[11px] text-slate-500">Amanah Ikhtiar Malaysia Member</p>
+                                </div>
+                            </label>
+
+                            <label class="seller-type-option cursor-pointer p-4 rounded-xl border-2 border-slate-200 hover:border-brand-500 transition-all flex flex-col items-center text-center space-y-2">
+                                <input type="radio" name="sellerType" value="Peniaga Kecil" class="hidden" onchange="updateTypeSelectionStyle()">
+                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">Peniaga Kecil</p>
+                                    <p class="text-[11px] text-slate-500">Peniaga Mikro / Gerai / Asas Tani</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Store Name & Owner Name -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-700">Nama Kedai / Perniagaan <span class="text-red-500">*</span></label>
+                            <input type="text" id="reg-store-name" required placeholder="Cth: D'Kerepek Mak Su" 
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-700">Nama Pemilik <span class="text-red-500">*</span></label>
+                            <input type="text" id="reg-owner-name" required placeholder="Cth: Puan Suriati Binti Ahmad" 
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Phone & State -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-700">Nombor Telefon (WhatsApp) <span class="text-red-500">*</span></label>
+                            <input type="tel" id="reg-phone" required placeholder="Cth: 012-3456789" 
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-slate-700">Negeri Perniagaan <span class="text-red-500">*</span></label>
+                            <select id="reg-state" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm bg-white">
+                                <option value="">Pilih Negeri</option>
+                                <option value="Johor">Johor</option>
+                                <option value="Kedah">Kedah</option>
+                                <option value="Kelantan">Kelantan</option>
+                                <option value="Melaka">Melaka</option>
+                                <option value="Negeri Sembilan">Negeri Sembilan</option>
+                                <option value="Pahang">Pahang</option>
+                                <option value="Perak">Perak</option>
+                                <option value="Perlis">Perlis</option>
+                                <option value="Pulau Pinang">Pulau Pinang</option>
+                                <option value="Sabah">Sabah</option>
+                                <option value="Sarawak">Sarawak</option>
+                                <option value="Selangor">Selangor</option>
+                                <option value="Terengganu">Terengganu</option>
+                                <option value="W.P. Kuala Lumpur">W.P. Kuala Lumpur</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Profile Photo URL -->
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700">URL Gambar Profil Kedai / Pemilik</label>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center text-slate-400" id="profile-photo-preview-box">
+                                <i class="fa-solid fa-store text-xl"></i>
+                            </div>
+                            <input type="url" id="reg-photo-url" oninput="updateProfilePreview(this.value)" placeholder="https://images.unsplash.com/photo-..." 
+                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                        </div>
+                        <p class="text-[11px] text-slate-400">Biarkan kosong untuk menggunakan avatar laluan asal secara automatik.</p>
+                    </div>
+
+                    <!-- Store Description -->
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700">Penerangan Ringkas Kedai</label>
+                        <textarea id="reg-description" rows="3" placeholder="Ceritakan serikit latar belakang produk dan lokasi operasi anda..." 
+                                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md transition-all text-sm flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>Hantar Pendaftaran & Buka Kedai</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: PENGURUSAN PRODUK (SELLER DASHBOARD) -->
+        <section id="tab-seller-dashboard" class="tab-content hidden space-y-6 animate-fade-in">
+            <!-- Active Seller Banner & Info -->
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                <div class="flex items-center space-x-4">
+                    <img id="seller-dash-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" 
+                         alt="Seller Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-brand-500">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h2 id="seller-dash-store-name" class="text-xl font-extrabold">Kedai Mak Su (Usahawan)</h2>
+                            <span id="seller-dash-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500 text-white">Usahawan AIM</span>
+                        </div>
+                        <p id="seller-dash-owner-info" class="text-xs text-slate-300">Pemilik: Puan Suriati | Selangor</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('ai-assistant')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
+                        <span>Pembantu AI Bisnes</span>
+                    </button>
+                    <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Produk</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manage Products Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Senarai Produk Kedai Anda</h3>
+                    <p class="text-xs text-slate-500">Kemaskini stok, harga, dan maklumat produk secara terus</p>
+                </div>
+                <span id="seller-product-count" class="text-xs font-semibold bg-slate-200 px-3 py-1 rounded-full text-slate-700">0 Produk</span>
+            </div>
+
+            <!-- Seller Product Table / Cards -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="p-4">Produk</th>
+                                <th class="p-4">Kategori</th>
+                                <th class="p-4">Harga (RM)</th>
+                                <th class="p-4">Stok</th>
+                                <th class="p-4 text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="seller-products-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="seller-empty-products" class="hidden p-8 text-center text-slate-500">
+                    <i class="fa-solid fa-box-open text-3xl mb-2 text-slate-300"></i>
+                    <p class="text-sm font-semibold">Belum ada produk terdaftar.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Tekan butang "Tambah Produk" di atas untuk mula menyenaraikan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: PEMBANTU AI BISNES (AI BUSINESS ASSISTANT) -->
+        <section id="tab-ai-assistant" class="tab-content hidden space-y-6 animate-fade-in">
+            <div class="bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-emerald-800/50">
+                <div class="max-w-2xl space-y-3 relative z-10">
+                    <div class="inline-flex items-center space-x-2 bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/30">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Dikuasakan oleh Gemini 3 Flash API</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Pembantu AI Perniagaan usahawan</h1>
+                    <p class="text-emerald-100/80 text-xs sm:text-sm leading-relaxed">
+                        Cuma masukkan **Nama Produk Ringkas** (Contoh: *Kerepek Pisang Tanduk*, *Sos Cili Halia*, *Beg Anyaman Mengkuang*). AI kami akan menjana tajuk jualan menarik, penerangan produk mesra pembeli, harga pasaran cadangan, kapsyen Facebook/Instagram, serta kata kunci SEO dan hashtag!
+                    </p>
+                </div>
+            </div>
+
+            <!-- AI Form Input Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-sparkles text-emerald-600"></i>
+                    <span>Penjana Maklumat Produk AI</span>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2 space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Nama Produk Asas <span class="text-red-500">*</span></label>
+                        <input type="text" id="ai-product-name-input" placeholder="Cth: Sambal Hitam Pahang Belimbiing Wulu" 
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Kategori Dijangka</label>
+                        <select id="ai-product-category-hint" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white">
+                            <option value="Makanan & Minuman">Makanan & Minuman</option>
+                            <option value="Kraf Tangan & Seni">Kraf Tangan & Seni</option>
+                            <option value="Pakaian & Aksesori">Pakaian & Aksesori</option>
+                            <option value="Kesihatan & Kecantikan">Kesihatan & Kecantikan</option>
+                            <option value="Pertanian & Hasil Desa">Pertanian & Hasil Desa</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="generateAIProductContent()" id="ai-generate-btn" 
+                        class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition-all text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Jana Cadangan AI Produk</span>
+                </button>
+            </div>
+
+            <!-- AI Result Output Container -->
+            <div id="ai-results-container" class="hidden space-y-6">
+                
+                <!-- Action Bar -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2 text-emerald-900 text-xs sm:text-sm font-semibold">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>Maklumat Berjaya Dijana Oleh AI Gemini!</span>
+                    </div>
+                    <button onclick="transferAIToSellerForm()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center space-x-2">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Gunakan Dalam Borang Produk Kedai</span>
+                    </button>
+                </div>
+
+                <!-- Generated Output Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Card 1: Title & Description -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Tajuk Jualan Cadangan</span>
+                            <h3 id="res-product-title" class="text-lg font-bold text-slate-900 mt-1"></h3>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Penerangan Produk (Copywriting)</span>
+                            <p id="res-product-desc" class="text-xs text-slate-600 leading-relaxed mt-1 whitespace-pre-line"></p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Price & Marketing -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Harga Pasaran Cadangan</span>
+                                <p id="res-product-price" class="text-2xl font-extrabold text-brand-600 mt-0.5">RM 0.00</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kategori Suggestion</span>
+                                <p id="res-product-cat" class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full mt-1"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600">Kapsyen Media Sosial (FB / IG)</span>
+                                <button onclick="copyToClipboard('res-marketing-caption')" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800">
+                                    <i class="fa-solid fa-copy mr-1"></i>Salin
+                                </button>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700 whitespace-pre-line font-mono text-[11px]" id="res-marketing-caption"></div>
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-100">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kata Kunci SEO:</span>
+                                <p id="res-seo-keywords" class="text-xs text-slate-600 font-medium mt-0.5"></p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hashtag Trending:</span>
+                                <p id="res-hashtags" class="text-xs text-sky-600 font-medium mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SEJARAH PESANAN (ORDERS HISTORY) -->
+        <section id="tab-orders" class="tab-content hidden space-y-6 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-slate-900">Sejarah Pesanan Saya</h1>
+                    <p class="text-xs text-slate-500">Semak status pesanan dan maklumat pendaftaran penghantaran</p>
+                </div>
+            </div>
+
+            <!-- Orders Container -->
+            <div id="orders-list-container" class="space-y-4">
+                <!-- Orders injected dynamically -->
+            </div>
+
+            <div id="orders-empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <i class="fa-solid fa-receipt text-4xl text-slate-300 mb-3"></i>
+                <h3 class="text-base font-bold text-slate-700">Tiada rekod pesanan lagi</h3>
+                <p class="text-xs text-slate-500 mt-1">Anda boleh mula membeli barangan tempatan di tab Pasaran.</p>
+                <button onclick="switchTab('marketplace')" class="mt-4 px-5 py-2.5 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 transition-all">
+                    Mula Membeli Sekarang
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- MODAL 1: PRODUCT DETAILS MODAL -->
+    <div id="product-detail-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in my-8 max-h-[90vh] flex flex-col">
+            <div class="relative bg-slate-900">
+                <button onclick="closeProductDetailModal()" class="absolute top-4 right-4 z-10 w-9 h-9 bg-slate-900/80 text-white rounded-full flex items-center justify-center hover:bg-slate-900 transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="h-64 sm:h-80 w-full overflow-hidden relative">
+                    <img id="modal-product-img" src="" alt="Product Image" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-6 right-6 flex items-end justify-between text-white">
+                        <div>
+                            <span id="modal-product-category" class="px-3 py-1 bg-brand-500 text-slate-950 font-bold text-xs rounded-full"></span>
+                            <h2 id="modal-product-title" class="text-2xl font-bold mt-2"></h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-300">Harga</span>
+                            <p id="modal-product-price" class="text-3xl font-extrabold text-emerald-400"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-grow">
+                <!-- Seller Info Box -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <img id="modal-seller-avatar" src="" alt="Seller" class="w-12 h-12 rounded-full object-cover border border-slate-300">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h4 id="modal-seller-name" class="text-sm font-bold text-slate-900"></h4>
+                                <span id="modal-seller-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-800"></span>
+                            </div>
+                            <p id="modal-seller-location" class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i><span></span></p>
+                        </div>
+                    </div>
+                    <a id="modal-seller-whatsapp" href="#" target="_blank" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        <span>Tanya Penjual</span>
+                    </a>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Penerangan Produk</h4>
+                    <p id="modal-product-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- Stock & Specs -->
+                <div class="flex items-center space-x-6 text-xs text-slate-500 border-t border-slate-100 pt-4">
+                    <div>
+                        <span class="font-semibold text-slate-700">Status Stok:</span>
+                        <span id="modal-product-stock" class="ml-1 font-bold"></span>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-700">Jaminan:</span>
+                        <span class="ml-1 text-slate-600">100% Produk Tempatan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <label class="text-xs font-bold text-slate-600">Kuantiti:</label>
+                    <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
+                        <button onclick="adjustModalQty(-1)" class="px-3 py-1 text-slate-600 hover:bg-slate-100 font-bold">-</button>
+                        <span id="modal-qty-val" class="px-3 py-1 text-xs font-bold">1</span>
+                        <button onclick="adjustModalQty(1)" class="px-3 py-1 text-slate-600 hover:bg-slate-100 font-bold">+</button>
+                    </div>
+                </div>
+
+                <button id="modal-add-to-cart-btn" onclick="addModalItemToCart()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm shadow-md transition-all flex items-center space-x-2">
+                    <i class="fa-solid fa-cart-plus"></i>
+                    <span>Tambah Ke Troli</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD / EDIT PRODUCT MODAL (SELLER DASHBOARD) -->
+    <div id="add-product-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in my-8 max-h-[90vh] flex flex-col">
+            <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-box-open text-brand-500"></i>
+                    <h3 id="product-modal-title" class="font-extrabold text-base">Tambah Produk Baharu</h3>
+                </div>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="handleProductFormSubmit(event)" class="p-6 overflow-y-auto space-y-4 flex-grow">
+                <input type="hidden" id="prod-id-edit" value="">
+
+                <!-- AI Quick Fill Info banner -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+                    <div class="text-xs text-emerald-900 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 mr-1"></i>
+                        Cadangan AI boleh diisi secara automatik.
+                    </div>
+                    <button type="button" onclick="switchTab('ai-assistant'); closeProductModal();" class="text-xs font-bold text-emerald-700 hover:underline">
+                        Buka AI Assistant
+                    </button>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Nama Produk <span class="text-red-500">*</span></label>
+                    <input type="text" id="prod-name" required placeholder="Cth: Kerepek Pisang Tanduk Salai" 
+                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Kategori <span class="text-red-500">*</span></label>
+                        <select id="prod-category" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm bg-white">
+                            <option value="Makanan & Minuman">Makanan & Minuman</option>
+                            <option value="Kraf Tangan & Seni">Kraf Tangan & Seni</option>
+                            <option value="Pakaian & Aksesori">Pakaian & Aksesori</option>
+                            <option value="Kesihatan & Kecantikan">Kesihatan & Kecantikan</option>
+                            <option value="Pertanian & Hasil Desa">Pertanian & Hasil Desa</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Harga (RM) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="prod-price" required placeholder="18.50" 
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Kuantiti Stok <span class="text-red-500">*</span></label>
+                        <input type="number" id="prod-stock" required min="0" placeholder="50" 
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">URL Gambar Produk</label>
+                        <input type="url" id="prod-image-url" placeholder="https://images.unsplash.com/..." 
+                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Penerangan Produk <span class="text-red-500">*</span></label>
+                    <textarea id="prod-description" required rows="4" placeholder="Tuliskan ramuan, keistimewaan, dan maklumat produk..." 
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"></textarea>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex justify-end space-x-3">
+                    <button type="button" onclick="closeProductModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md transition-all">
+                        Simpan Produk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SHOPPING CART & CHECKOUT SLIDE-OVER MODAL -->
+    <div id="cart-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex justify-end">
+        <div class="bg-white max-w-md w-full h-full shadow-2xl flex flex-col animate-fade-in">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-cart-shopping text-brand-500"></i>
+                    <h3 class="font-extrabold text-base">Troli Belian Anda</h3>
+                </div>
+                <button onclick="toggleCartModal(false)" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="p-5 overflow-y-auto flex-grow space-y-4">
+                <!-- Injected dynamically -->
+            </div>
+
+            <!-- Empty Cart -->
+            <div id="cart-empty-msg" class="hidden p-8 text-center text-slate-400 my-auto">
+                <i class="fa-solid fa-basket-shopping text-5xl mb-3 text-slate-300"></i>
+                <p class="font-bold text-slate-700">Troli anda kosong</p>
+                <p class="text-xs text-slate-400 mt-1">Pilih barangan dari Pasaran untuk dimasukkan ke troli.</p>
+            </div>
+
+            <!-- Footer / Checkout Form Area -->
+            <div id="cart-footer" class="p-5 border-t border-slate-200 bg-slate-50 space-y-4">
+                <div class="space-y-1 text-xs text-slate-600">
+                    <div class="flex justify-between">
+                        <span>Jumlah Barangan:</span>
+                        <span id="cart-subtotal" class="font-bold text-slate-800">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Anggaran Penghantaran:</span>
+                        <span class="font-bold text-emerald-600">RM 5.00</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">
+                        <span>Jumlah Keseluruhan:</span>
+                        <span id="cart-total" class="text-brand-600">RM 0.00</span>
+                    </div>
+                </div>
+
+                <button onclick="openCheckoutSection()" id="btn-proceed-checkout" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm shadow-md transition-all flex items-center justify-center space-x-2">
+                    <span>Teruskan Ke Pembayaran</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Checkout Form Overlay inside drawer -->
+            <div id="checkout-form-container" class="hidden p-5 border-t border-slate-200 bg-white space-y-4 overflow-y-auto max-h-[60vh]">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 class="font-bold text-sm text-slate-900">Maklumat Pelanggan</h4>
+                    <button onclick="closeCheckoutSection()" class="text-xs text-slate-500 hover:underline">Batal</button>
+                </div>
+                <form id="checkout-form" onsubmit="handleCheckoutSubmit(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Penuh <span class="text-red-500">*</span></label>
+                        <input type="text" id="cust-name" required placeholder="Ahmad Bin Abdullah" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nombor Telefon <span class="text-red-500">*</span></label>
+                        <input type="tel" id="cust-phone" required placeholder="019-8765432" class="w-full px-3 py-2 rounded-lg border border-slate-300">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Alamat Penghantaran <span class="text-red-500">*</span></label>
+                        <textarea id="cust-address" required rows="2" placeholder="No 123, Jalan Bunga, Taman Mawar..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-xs shadow-md transition-all">
+                        Sahkan & Hantar Pesanan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <script>
+        /* GLOBAL APPLICATION STATE */
+        const state = {
+            currentTab: 'home',
+            categories: [
+                { name: 'Makanan & Minuman', icon: 'fa-utensils', color: 'bg-amber-100 text-amber-700' },
+                { name: 'Kraf Tangan & Seni', icon: 'fa-palette', color: 'bg-purple-100 text-purple-700' },
+                { name: 'Pakaian & Aksesori', icon: 'fa-shirt', color: 'bg-rose-100 text-rose-700' },
+                { name: 'Kesihatan & Kecantikan', icon: 'fa-pump-soap', color: 'bg-teal-100 text-teal-700' },
+                { name: 'Pertanian & Hasil Desa', icon: 'fa-wheat-awn', color: 'bg-emerald-100 text-emerald-700' }
+            ],
+            sellers: [
+                {
+                    id: 's1',
+                    storeName: "D'Kerepek Mak Su",
+                    ownerName: "Puan Suriati Ahmad",
+                    sellerType: "Usahawan AIM", // BAKAT | Usahawan AIM | Peniaga Kecil
+                    phone: "012-3456789",
+                    state: "Selangor",
+                    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+                    description: "Pakar pelbagai kerepek tradisi resepi asli warisan keluarga sejak 2012."
+                },
+                {
+                    id: 's2',
+                    storeName: "Kraf Tekstil Terengganu",
+                    ownerName: "Encik Hafiz Razak",
+                    sellerType: "BAKAT",
+                    phone: "019-9876543",
+                    state: "Terengganu",
+                    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+                    description: "Penghasilan kain batik canting halus dan songket tenunan tangan kualiti tinggi."
+                },
+                {
+                    id: 's3',
+                    storeName: "Madu & Herba Desa",
+                    ownerName: "Cik Noraini Bakar",
+                    sellerType: "Peniaga Kecil",
+                    phone: "013-1122334",
+                    state: "Kedah",
+                    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
+                    description: "Madu kelulut asli hutan borneo dan produk minuman kesihatan semula jadi."
+                }
+            ],
+            products: [
+                {
+                    id: 'p1',
+                    sellerId: 's1',
+                    name: 'Kerepek Pisang Tanduk Salai Rangup',
+                    category: 'Makanan & Minuman',
+                    price: 15.00,
+                    stock: 45,
+                    imageUrl: 'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80',
+                    description: 'Diperbuat daripada pisang tanduk gred A terpilih, diiris nipis dan disalai rangup. Tanpa bahan pengawet tiruan.',
+                    isFeatured: true
+                },
+                {
+                    id: 'p2',
+                    sellerId: 's2',
+                    name: 'Kain Batik Canting Tangan Asli',
+                    category: 'Kraf Tangan & Seni',
+                    price: 120.00,
+                    stock: 8,
+                    imageUrl: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80',
+                    description: 'Rekaan corak flora kontemporari menggunakan fabrik sutera creep lembut. Canting tangan 100% buatan tempatan.',
+                    isFeatured: true
+                },
+                {
+                    id: 'p3',
+                    sellerId: 's3',
+                    name: 'Madu Kelulut Asli Pure Organic (250g)',
+                    category: 'Kesihatan & Kecantikan',
+                    price: 45.00,
+                    stock: 20,
+                    imageUrl: 'https://images.unsplash.com/photo-1587049352847-4a222e784d38?auto=format&fit=crop&w=600&q=80',
+                    description: 'Madu kelulut tulen kaya dengan antioksidan tinggi. Dipetik secara mampan dari ladang lebah kelulut tempatan.',
+                    isFeatured: true
+                },
+                {
+                    id: 'p4',
+                    sellerId: 's1',
+                    name: 'Sambal Hitam Belimbing Buluh Pahang',
+                    category: 'Makanan & Minuman',
+                    price: 18.00,
+                    stock: 30,
+                    imageUrl: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80',
+                    description: 'Pedas mengancam, masam manis belimbing direbus selama 12 jam bersama ikan bilis segar dan cili padi.',
+                    isFeatured: false
+                },
+                {
+                    id: 'p5',
+                    sellerId: 's2',
+                    name: 'Beg Anyaman Mengkuang Tradisi',
+                    category: 'Kraf Tangan & Seni',
+                    price: 35.00,
+                    stock: 15,
+                    imageUrl: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80',
+                    description: 'Diayam kemas oleh tukang kraf wanita kampung. Tahan lasak, bergaya mesra alam sekitar.',
+                    isFeatured: false
+                }
+            ],
+            cart: [],
+            orders: [
+                {
+                    id: 'ORD-9821',
+                    date: '2026-07-22',
+                    customerName: 'Siti Sarah',
+                    customerPhone: '011-22334455',
+                    customerAddress: 'No 45, Jalan Setia Alam, Shah Alam, Selangor',
+                    total: 65.00,
+                    status: 'Selesai', // Dalam Proses, Dihantar, Selesai
+                    items: [
+                        { name: 'Madu Kelulut Asli Pure Organic (250g)', qty: 1, price: 45.00 },
+                        { name: 'Kerepek Pisang Tanduk Salai Rangup', qty: 1, price: 15.00 }
+                    ]
+                }
+            ],
+            activeSellerId: 's1',
+            selectedMarketplaceCategory: 'All',
+            activeModalProduct: null,
+            modalQty: 1,
+            aiGeneratedData: null
+        };
+
+        /* INITIALIZATION */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderFeaturedProducts();
+            renderLatestProducts();
+            renderMarketplaceProducts();
+            renderSellerDashboard();
+            renderOrdersList();
+            updateCartBadges();
+            updateTypeSelectionStyle();
+        });
+
+        /* NAVIGATION & TAB SWITCHING */
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Scroll top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Refresh tab specific views
+            if (tabId === 'marketplace') {
+                renderMarketplaceProducts();
+            } else if (tabId === 'seller-dashboard') {
+                renderSellerDashboard();
+            } else if (tabId === 'orders') {
+                renderOrdersList();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        /* CATEGORIES RENDER */
+        function renderCategories() {
+            const container = document.getElementById('home-categories-grid');
+            const catFiltersContainer = document.getElementById('marketplace-category-filters');
+            
+            if (container) {
+                container.innerHTML = state.categories.map(cat => `
+                    <div onclick="filterCategoryAndSwitch('${cat.name}')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition-all cursor-pointer flex flex-col items-center text-center space-y-2">
+                        <div class="w-12 h-12 rounded-xl ${cat.color} flex items-center justify-center text-lg">
+                            <i class="fa-solid ${cat.icon}"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-800">${cat.name}</span>
+                    </div>
+                `).join('');
+            }
+
+            if (catFiltersContainer) {
+                let html = `<button onclick="setMarketplaceCategory('All')" class="cat-filter-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${state.selectedMarketplaceCategory === 'All' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">Semua</button>`;
+                html += state.categories.map(cat => `
+                    <button onclick="setMarketplaceCategory('${cat.name}')" class="cat-filter-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${state.selectedMarketplaceCategory === cat.name ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+                        ${cat.name}
+                    </button>
+                `).join('');
+                catFiltersContainer.innerHTML = html;
+            }
+        }
+
+        function filterCategoryAndSwitch(catName) {
+            state.selectedMarketplaceCategory = catName;
+            switchTab('marketplace');
+            renderCategories();
+            renderMarketplaceProducts();
+        }
+
+        function setMarketplaceCategory(catName) {
+            state.selectedMarketplaceCategory = catName;
+            renderCategories();
+            applyMarketplaceFilters();
+        }
+
+        /* FEATURED & LATEST PRODUCTS RENDER */
+        function renderFeaturedProducts() {
+            const container = document.getElementById('featured-products-grid');
+            if (!container) return;
+
+            const featured = state.products.filter(p => p.isFeatured);
+            container.innerHTML = featured.map(p => createProductCardHTML(p)).join('');
+        }
+
+        function renderLatestProducts() {
+            const container = document.getElementById('latest-products-grid');
+            if (!container) return;
+
+            // Reverse to show latest
+            const latest = [...state.products].slice(-4).reverse();
+            container.innerHTML = latest.map(p => createProductCardHTML(p)).join('');
+        }
+
+        /* MARKETPLACE PRODUCTS RENDER WITH SEARCH & SELLER FILTER */
+        function renderMarketplaceProducts() {
+            applyMarketplaceFilters();
+        }
+
+        function applyMarketplaceFilters() {
+            const searchInput = document.getElementById('marketplace-search-input')?.value.toLowerCase() || '';
+            const sellerTypeVal = document.getElementById('seller-type-filter')?.value || 'All';
+            const catVal = state.selectedMarketplaceCategory;
+
+            const filtered = state.products.filter(prod => {
+                const seller = state.sellers.find(s => s.id === prod.sellerId) || {};
+                
+                const matchSearch = prod.name.toLowerCase().includes(searchInput) ||
+                                    prod.description.toLowerCase().includes(searchInput) ||
+                                    (seller.storeName && seller.storeName.toLowerCase().includes(searchInput));
+
+                const matchCategory = (catVal === 'All') || (prod.category === catVal);
+                const matchSellerType = (sellerTypeVal === 'All') || (seller.sellerType === sellerTypeVal);
+
+                return matchSearch && matchCategory && matchSellerType;
+            });
+
+            const grid = document.getElementById('marketplace-products-grid');
+            const emptyState = document.getElementById('marketplace-empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(p => createProductCardHTML(p)).join('');
+            }
+        }
+
+        function handleHeroSearch() {
+            const val = document.getElementById('hero-search-input')?.value || '';
+            switchTab('marketplace');
+            const marketSearch = document.getElementById('marketplace-search-input');
+            if (marketSearch) {
+                marketSearch.value = val;
+                applyMarketplaceFilters();
+            }
+        }
+
+        /* PRODUCT CARD HTML BUILDER */
+        function createProductCardHTML(prod) {
+            const seller = state.sellers.find(s => s.id === prod.sellerId) || { storeName: 'Usahawan Tempat', sellerType: 'Peniaga Kecil' };
+            
+            // Badge seller color
+            let badgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+            if (seller.sellerType === 'BAKAT') badgeColor = 'bg-purple-100 text-purple-800 border-purple-200';
+            if (seller.sellerType === 'Usahawan AIM') badgeColor = 'bg-sky-100 text-sky-800 border-sky-200';
+
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+                    <div class="relative h-48 overflow-hidden bg-slate-100 cursor-pointer" onclick="openProductDetailModal('${prod.id}')">
+                        <img src="${prod.imageUrl || 'https://placehold.co/600x400/e2e8f0/475569?text=Gambar+Produk'}" 
+                             alt="${prod.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor} shadow-sm">
+                                ${seller.sellerType}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 flex flex-col flex-grow space-y-2">
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <span class="font-semibold text-brand-600">${prod.category}</span>
+                            <span>Stok: ${prod.stock}</span>
+                        </div>
+
+                        <h3 onclick="openProductDetailModal('${prod.id}')" class="font-bold text-slate-900 text-sm line-clamp-1 cursor-pointer hover:text-brand-600 transition-colors">
+                            ${prod.name}
+                        </h3>
+
+                        <p class="text-xs text-slate-500 line-clamp-2 flex-grow">
+                            ${prod.description}
+                        </p>
+
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Harga</span>
+                                <span class="text-base font-extrabold text-slate-900">RM ${prod.price.toFixed(2)}</span>
+                            </div>
+
+                            <button onclick="quickAddToCart('${prod.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center space-x-1">
+                                <i class="fa-solid fa-cart-plus text-xs"></i>
+                                <span>Troli</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* PRODUCT DETAIL MODAL */
+        function openProductDetailModal(prodId) {
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            const seller = state.sellers.find(s => s.id === prod.sellerId) || {};
+
+            state.activeModalProduct = prod;
+            state.modalQty = 1;
+
+            document.getElementById('modal-product-img').src = prod.imageUrl || 'https://placehold.co/600x400/e2e8f0/475569?text=Gambar+Produk';
+            document.getElementById('modal-product-title').innerText = prod.name;
+            document.getElementById('modal-product-category').innerText = prod.category;
+            document.getElementById('modal-product-price').innerText = `RM ${prod.price.toFixed(2)}`;
+            document.getElementById('modal-product-desc').innerText = prod.description;
+            document.getElementById('modal-product-stock').innerText = prod.stock > 0 ? `${prod.stock} unit` : 'Kehabisan Stok';
+            
+            document.getElementById('modal-seller-avatar').src = seller.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80';
+            document.getElementById('modal-seller-name').innerText = seller.storeName || 'Kedai Usahawan';
+            document.getElementById('modal-seller-badge').innerText = seller.sellerType || 'Peniaga';
+            document.getElementById('modal-seller-location').querySelector('span').innerText = `${seller.ownerName} (${seller.state || 'Malaysia'})`;
+            
+            const waPhone = seller.phone ? seller.phone.replace(/[^0-9]/g, '') : '60123456789';
+            document.getElementById('modal-seller-whatsapp').href = `https://wa.me/60${waPhone}?text=Salam,%20saya%20berminat%20dengan%20produk%20${encodeURIComponent(prod.name)}`;
+
+            document.getElementById('modal-qty-val').innerText = '1';
+
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+        }
+
+        function closeProductDetailModal() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+            state.activeModalProduct = null;
+        }
+
+        function adjustModalQty(delta) {
+            state.modalQty = Math.max(1, state.modalQty + delta);
+            document.getElementById('modal-qty-val').innerText = state.modalQty;
+        }
+
+        function addModalItemToCart() {
+            if (!state.activeModalProduct) return;
+            addToCart(state.activeModalProduct.id, state.modalQty);
+            closeProductDetailModal();
+        }
+
+        /* SHOPPING CART LOGIC */
+        function quickAddToCart(prodId) {
+            addToCart(prodId, 1);
+        }
+
+        function addToCart(prodId, qty = 1) {
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            const existingIndex = state.cart.findIndex(item => item.productId === prodId);
+            if (existingIndex > -1) {
+                state.cart[existingIndex].qty += qty;
+            } else {
+                state.cart.push({
+                    productId: prodId,
+                    name: prod.name,
+                    price: prod.price,
+                    imageUrl: prod.imageUrl,
+                    qty: qty
+                });
+            }
+
+            updateCartBadges();
+            renderCartModalItems();
+            showToast(`"${prod.name}" ditambah ke troli!`, 'success');
+        }
+
+        function updateCartBadges() {
+            const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').innerText = totalQty;
+        }
+
+        function toggleCartModal(show) {
+            const modal = document.getElementById('cart-modal');
+            if (show) {
+                renderCartModalItems();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderCartModalItems() {
+            const container = document.getElementById('cart-items-container');
+            const emptyMsg = document.getElementById('cart-empty-msg');
+            const footer = document.getElementById('cart-footer');
+
+            if (state.cart.length === 0) {
+                container.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            footer.classList.remove('hidden');
+
+            let subtotal = 0;
+            container.innerHTML = state.cart.map((item, idx) => {
+                const itemTotal = item.price * item.qty;
+                subtotal += itemTotal;
+
+                return `
+                    <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                        <div class="flex items-center space-x-3 overflow-hidden">
+                            <img src="${item.imageUrl || 'https://placehold.co/100x100'}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-xs text-slate-900 truncate">${item.name}</h4>
+                                <span class="text-xs text-brand-600 font-extrabold">RM ${item.price.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3 flex-shrink-0">
+                            <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
+                                <button onclick="changeCartQty(${idx}, -1)" class="px-2 py-0.5 text-xs text-slate-600 font-bold hover:bg-slate-100">-</button>
+                                <span class="px-2 py-0.5 text-xs font-bold">${item.qty}</span>
+                                <button onclick="changeCartQty(${idx}, 1)" class="px-2 py-0.5 text-xs text-slate-600 font-bold hover:bg-slate-100">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${idx})" class="text-slate-400 hover:text-red-500">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const grandTotal = subtotal + 5.00; // RM 5 delivery fee
+            document.getElementById('cart-subtotal').innerText = `RM ${subtotal.toFixed(2)}`;
+            document.getElementById('cart-total').innerText = `RM ${grandTotal.toFixed(2)}`;
+        }
+
+        function changeCartQty(index, delta) {
+            state.cart[index].qty += delta;
+            if (state.cart[index].qty <= 0) {
+                state.cart.splice(index, 1);
+            }
+            updateCartBadges();
+            renderCartModalItems();
+        }
+
+        function removeFromCart(index) {
+            state.cart.splice(index, 1);
+            updateCartBadges();
+            renderCartModalItems();
+            showToast('Barangan dikeluarkan daripada troli.', 'info');
+        }
+
+        function openCheckoutSection() {
+            document.getElementById('checkout-form-container').classList.remove('hidden');
+        }
+
+        function closeCheckoutSection() {
+            document.getElementById('checkout-form-container').classList.add('hidden');
+        }
+
+        function handleCheckoutSubmit(e) {
+            e.preventDefault();
+            if (state.cart.length === 0) return;
+
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+
+            const subtotal = state.cart.reduce((s, i) => s + (i.price * i.qty), 0);
+            const newOrder = {
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                date: new Date().toISOString().split('T')[0],
+                customerName: name,
+                customerPhone: phone,
+                customerAddress: address,
+                total: subtotal + 5.00,
+                status: 'Dalam Proses',
+                items: state.cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }))
+            };
+
+            state.orders.unshift(newOrder);
+            state.cart = [];
+            updateCartBadges();
+
+            closeCheckoutSection();
+            toggleCartModal(false);
+            
+            // Clear form
+            document.getElementById('checkout-form').reset();
+
+            showToast('Pesanan anda berjaya dibuat!', 'success');
+            switchTab('orders');
+        }
+
+        /* ORDERS LIST RENDER */
+        function renderOrdersList() {
+            const container = document.getElementById('orders-list-container');
+            const emptyState = document.getElementById('orders-empty-state');
+            const badge = document.getElementById('order-count-badge');
+
+            if (badge) {
+                badge.innerText = state.orders.length;
+                badge.classList.toggle('hidden', state.orders.length === 0);
+            }
+
+            if (state.orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = state.orders.map(ord => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400">ID Pesanan:</span>
+                            <span class="font-extrabold text-slate-900 text-sm ml-1">${ord.id}</span>
+                            <span class="text-xs text-slate-400 ml-3">| ${ord.date}</span>
+                        </div>
+                        <div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${ord.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                <i class="fa-solid fa-circle-notch text-[10px] mr-1 ${ord.status === 'Dalam Proses' ? 'animate-spin' : ''}"></i>${ord.status}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2 space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Barangan Dipesan:</h4>
+                            <div class="space-y-1">
+                                ${ord.items.map(it => `
+                                    <div class="flex justify-between text-xs text-slate-700">
+                                        <span>${it.qty}x ${it.name}</span>
+                                        <span class="font-semibold">RM ${(it.price * it.qty).toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 space-y-1 text-xs text-slate-600">
+                            <p class="font-bold text-slate-800">Maklumat Penerima:</p>
+                            <p class="font-semibold">${ord.customerName} (${ord.customerPhone})</p>
+                            <p class="text-slate-500 text-[11px] leading-tight">${ord.customerAddress}</p>
+                            <div class="pt-2 border-t border-slate-200 flex justify-between font-extrabold text-slate-900 text-sm">
+                                <span>Jumlah Bayaran:</span>
+                                <span class="text-brand-600">RM ${ord.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* SELLER REGISTRATION LOGIC */
+        function updateTypeSelectionStyle() {
+            const options = document.querySelectorAll('.seller-type-option');
+            options.forEach(opt => {
+                const radio = opt.querySelector('input[type="radio"]');
+                if (radio && radio.checked) {
+                    opt.classList.add('border-brand-500', 'bg-brand-50/50');
+                    opt.classList.remove('border-slate-200');
+                } else {
+                    opt.classList.remove('border-brand-500', 'bg-brand-50/50');
+                    opt.classList.add('border-slate-200');
+                }
+            });
+        }
+
+        function updateProfilePreview(url) {
+            const box = document.getElementById('profile-photo-preview-box');
+            if (url) {
+                box.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
+            } else {
+                box.innerHTML = `<i class="fa-solid fa-store text-xl"></i>`;
+            }
+        }
+
+        function handleSellerRegistration(e) {
+            e.preventDefault();
+
+            const sellerType = document.querySelector('input[name="sellerType"]:checked')?.value || 'Peniaga Kecil';
+            const storeName = document.getElementById('reg-store-name').value;
+            const ownerName = document.getElementById('reg-owner-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const stateName = document.getElementById('reg-state').value;
+            const photoUrl = document.getElementById('reg-photo-url').value;
+            const desc = document.getElementById('reg-description').value;
+
+            const newSeller = {
+                id: 's_' + Date.now(),
+                storeName,
+                ownerName,
+                sellerType,
+                phone,
+                state: stateName,
+                avatar: photoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+                description: desc
+            };
+
+            state.sellers.push(newSeller);
+            state.activeSellerId = newSeller.id;
+
+            showToast('Pendaftaran Penjual Berjaya! Selamat Datang.', 'success');
+            document.getElementById('register-seller-form').reset();
+            switchTab('seller-dashboard');
+        }
+
+        /* SELLER DASHBOARD CRUD LOGIC */
+        function renderSellerDashboard() {
+            const activeSeller = state.sellers.find(s => s.id === state.activeSellerId) || state.sellers[0];
+            if (!activeSeller) return;
+
+            document.getElementById('seller-dash-avatar').src = activeSeller.avatar;
+            document.getElementById('seller-dash-store-name').innerText = activeSeller.storeName;
+            document.getElementById('seller-dash-badge').innerText = activeSeller.sellerType;
+            document.getElementById('seller-dash-owner-info').innerText = `Pemilik: ${activeSeller.ownerName} | ${activeSeller.state}`;
+
+            // Filter seller's products
+            const sellerProds = state.products.filter(p => p.sellerId === activeSeller.id);
+            document.getElementById('seller-product-count').innerText = `${sellerProds.length} Produk`;
+
+            const tbody = document.getElementById('seller-products-table-body');
+            const emptyBlock = document.getElementById('seller-empty-products');
+
+            if (sellerProds.length === 0) {
+                tbody.innerHTML = '';
+                emptyBlock.classList.remove('hidden');
+                return;
+            }
+
+            emptyBlock.classList.add('hidden');
+
+            tbody.innerHTML = sellerProds.map(prod => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="${prod.imageUrl || 'https://placehold.co/100'}" alt="${prod.name}" class="w-10 h-10 rounded-xl object-cover border border-slate-200">
+                            <div>
+                                <p class="font-bold text-slate-900">${prod.name}</p>
+                                <p class="text-[11px] text-slate-400 line-clamp-1">${prod.description}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 text-xs font-semibold text-slate-600">${prod.category}</td>
+                    <td class="p-4 font-extrabold text-brand-600">RM ${prod.price.toFixed(2)}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded-full text-xs font-bold ${prod.stock > 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${prod.stock} unit
+                        </span>
+                    </td>
+                    <td class="p-4 text-right space-x-2">
+                        <button onclick="editProduct('${prod.id}')" class="p-2 text-slate-600 hover:text-brand-600">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteProduct('${prod.id}')" class="p-2 text-slate-600 hover:text-red-600">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddProductModal() {
+            document.getElementById('product-modal-title').innerText = 'Tambah Produk Baharu';
+            document.getElementById('prod-id-edit').value = '';
+            document.getElementById('product-form').reset();
+            document.getElementById('add-product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('add-product-modal').classList.add('hidden');
+        }
+
+        function editProduct(prodId) {
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            document.getElementById('product-modal-title').innerText = 'Kemaskini Maklumat Produk';
+            document.getElementById('prod-id-edit').value = prod.id;
+            document.getElementById('prod-name').value = prod.name;
+            document.getElementById('prod-category').value = prod.category;
+            document.getElementById('prod-price').value = prod.price;
+            document.getElementById('prod-stock').value = prod.stock;
+            document.getElementById('prod-image-url').value = prod.imageUrl;
+            document.getElementById('prod-description').value = prod.description;
+
+            document.getElementById('add-product-modal').classList.remove('hidden');
+        }
+
+        function deleteProduct(prodId) {
+            const idx = state.products.findIndex(p => p.id === prodId);
+            if (idx > -1) {
+                const name = state.products[idx].name;
+                state.products.splice(idx, 1);
+                renderSellerDashboard();
+                renderMarketplaceProducts();
+                renderFeaturedProducts();
+                renderLatestProducts();
+                showToast(`"${name}" telah dipadamkan.`, 'info');
+            }
+        }
+
+        function handleProductFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('prod-id-edit').value;
+            const name = document.getElementById('prod-name').value;
+            const category = document.getElementById('prod-category').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const stock = parseInt(document.getElementById('prod-stock').value, 10);
+            const imageUrl = document.getElementById('prod-image-url').value || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80';
+            const description = document.getElementById('prod-description').value;
+
+            if (editId) {
+                // Update existing
+                const prod = state.products.find(p => p.id === editId);
+                if (prod) {
+                    prod.name = name;
+                    prod.category = category;
+                    prod.price = price;
+                    prod.stock = stock;
+                    prod.imageUrl = imageUrl;
+                    prod.description = description;
+                    showToast('Produk berjaya dikemaskini!', 'success');
+                }
+            } else {
+                // Add new
+                const newProd = {
+                    id: 'p_' + Date.now(),
+                    sellerId: state.activeSellerId,
+                    name,
+                    category,
+                    price,
+                    stock,
+                    imageUrl,
+                    description,
+                    isFeatured: false
+                };
+                state.products.unshift(newProd);
+                showToast('Produk baharu berjaya ditambah!', 'success');
+            }
+
+            closeProductModal();
+            renderSellerDashboard();
+            renderMarketplaceProducts();
+            renderFeaturedProducts();
+            renderLatestProducts();
+        }
+
+        /* AI BUSINESS ASSISTANT INTEGRATION (GEMINI 3 FLASH API) */
+        async function generateAIProductContent() {
+            const productName = document.getElementById('ai-product-name-input').value.trim();
+            const categoryHint = document.getElementById('ai-product-category-hint').value;
+
+            if (!productName) {
+                showToast('Sila masukkan nama produk asas terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('ai-generate-btn');
+            const originalBtnHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>Menjana Maklumat Dengan AI...</span>`;
+
+            // Prompt instructions
+            const systemPrompt = `Anda adalah Pembantu Perniagaan Kecerdasan Buatan (AI Business Assistant) untuk usahawan tempatan Malaysia (Program AIM, BAKAT, Peniaga Kecil).
+Hasilkan output berstruktur JSON SAHAJA tanpa markdown backticks tambahan jika boleh, mengandungi medan berikut:
+1. productTitle (Tajuk produk jualan yang sangat menarik & mesra SEO)
+2. productDescription (Penerangan padat, profesional & meyakinkan pengguna untuk membeli, 2 perenggan)
+3. suggestedPrice (Nombor harga pasaran munasabah dalam Ringgit Malaysia RM, contoh: 24.50)
+4. marketingCaption (Kapsyen pemasaran media sosial lengkap dengan emojinya untuk FB/Instagram)
+5. seoKeywords (Senarai kata kunci SEO dipisahkan koma)
+6. hashtags (Senarai hashtag popular dipisahkan ruang)
+
+Bahasa: Bahasa Melayu Malaysia.`;
+
+            const userQuery = `Produk Asas: "${productName}". Kategori Cadangan: "${categoryHint}". Hasilkan cadangan maklumat jualan produk secara kreatif dan lengkap.`;
+
+            const apiKey = ""; // Canvas runtime auto injects API Key
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            productTitle: { type: "STRING" },
+                            productDescription: { type: "STRING" },
+                            suggestedPrice: { type: "NUMBER" },
+                            marketingCaption: { type: "STRING" },
+                            seoKeywords: { type: "STRING" },
+                            hashtags: { type: "STRING" }
+                        },
+                        required: ["productTitle", "productDescription", "suggestedPrice", "marketingCaption", "seoKeywords", "hashtags"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!jsonText) {
+                    throw new Error('Format jawapan AI tidak sah.');
+                }
+
+                const parsedData = JSON.parse(jsonText);
+                parsedData.category = categoryHint;
+                state.aiGeneratedData = parsedData;
+
+                // Render Results
+                document.getElementById('res-product-title').innerText = parsedData.productTitle;
+                document.getElementById('res-product-desc').innerText = parsedData.productDescription;
+                document.getElementById('res-product-price').innerText = `RM ${Number(parsedData.suggestedPrice).toFixed(2)}`;
+                document.getElementById('res-product-cat').innerText = categoryHint;
+                document.getElementById('res-marketing-caption').innerText = parsedData.marketingCaption;
+                document.getElementById('res-seo-keywords').innerText = parsedData.seoKeywords;
+                document.getElementById('res-hashtags').innerText = parsedData.hashtags;
+
+                document.getElementById('ai-results-container').classList.remove('hidden');
+                document.getElementById('ai-results-container').scrollIntoView({ behavior: 'smooth' });
+
+                showToast('Cadangan AI berjaya dijana!', 'success');
+
+            } catch (err) {
+                console.error("AI Generation Error:", err);
+                showToast('Gagal menjana jawapan AI. Menggunakan cadangan laluan asas...', 'info');
+                
+                // Fallback mock generation
+                const fallbackData = {
+                    productTitle: `${productName} Premium Asli Tempatan`,
+                    productDescription: `Diperbuat daripada bahan-bahan bermutu tinggi dengan resepi tradisi warisan. ${productName} ini menawarkan rasa dan kualiti terbaik untuk dinikmati sekeluarga.`,
+                    suggestedPrice: 22.00,
+                    marketingCaption: `🔥 KHAS UNTUK ANDA! Dapatkan ${productName} resepi asli sekarang! 😍\n\n✅ 100% Buatan Tempatan\n✅ Halal & Bersih\n\nTekan link untuk tempah segera! 🛒✨`,
+                    seoKeywords: `${productName}, produk tempatan, usahawan AIM, makanan sedap, buatan Malaysia`,
+                    hashtags: `#${productName.replace(/\s+/g, '')} #BuatanMalaysia #SokongLokal #UsahawanKecil`,
+                    category: categoryHint
+                };
+
+                state.aiGeneratedData = fallbackData;
+                document.getElementById('res-product-title').innerText = fallbackData.productTitle;
+                document.getElementById('res-product-desc').innerText = fallbackData.productDescription;
+                document.getElementById('res-product-price').innerText = `RM ${fallbackData.suggestedPrice.toFixed(2)}`;
+                document.getElementById('res-product-cat').innerText = categoryHint;
+                document.getElementById('res-marketing-caption').innerText = fallbackData.marketingCaption;
+                document.getElementById('res-seo-keywords').innerText = fallbackData.seoKeywords;
+                document.getElementById('res-hashtags').innerText = fallbackData.hashtags;
+
+                document.getElementById('ai-results-container').classList.remove('hidden');
+
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHTML;
+            }
+        }
+
+        function transferAIToSellerForm() {
+            if (!state.aiGeneratedData) return;
+
+            openAddProductModal();
+            document.getElementById('prod-name').value = state.aiGeneratedData.productTitle || '';
+            document.getElementById('prod-category').value = state.aiGeneratedData.category || 'Makanan & Minuman';
+            document.getElementById('prod-price').value = state.aiGeneratedData.suggestedPrice || 20.00;
+            document.getElementById('prod-description').value = state.aiGeneratedData.productDescription || '';
+            document.getElementById('prod-stock').value = 50;
+
+            showToast('Maklumat AI telah dimasukkan ke dalam borang!', 'success');
+        }
+
+        /* HELPER: TOAST NOTIFICATIONS & UTILS */
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId)?.innerText;
+            if (!text) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast('Kapsyen berjaya disalin!', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-900 text-white';
+            let icon = 'fa-circle-info text-sky-400';
+
+            if (type === 'success') {
+                bgClass = 'bg-slate-900 text-white border-emerald-500/50';
+                icon = 'fa-circle-check text-emerald-400';
+            } else if (type === 'warning') {
+                bgClass = 'bg-slate-900 text-white border-amber-500/50';
+                icon = 'fa-triangle-exclamation text-amber-400';
+            }
+
+            toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-xs font-semibold border flex items-center space-x-2 animate-fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
